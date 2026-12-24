@@ -1,0 +1,128 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.clerk.title") %></h1>
+    <p class="section-sub"><%= t("admin.clerk.subtitle") %></p>
+  </div>
+  <%= link_to t("admin.dashboard.view_all"), admin_orders_path, class: "btn btn-outline btn-sm" %>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.clerk.pickup_orders") %></div>
+    <div class="stat-value"><%= @pickup_orders_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.clerk.pickups_needing_receipt") %></div>
+    <div class="stat-value" style="color: var(--warning);"><%= @pickups_needing_receipt_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.dashboard.pending_reviews") %></div>
+    <div class="stat-value"><%= @pending_verifications_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.dashboard.total_orders") %></div>
+    <div class="stat-value"><%= @orders_count %></div>
+  </div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+  <h2 style="font-size: 1.55rem; color: var(--primary);"><%= t("admin.clerk.pickup_queue") %></h2>
+</div>
+
+<div class="table-card" style="margin-bottom: 32px;">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th><%= t("order_show.phone") %></th>
+        <th><%= t("order_show.item_package") %></th>
+        <th><%= t("order_show.payment_method") %></th>
+        <th><%= t("admin.clerk.attach_pickup_receipt") %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @pickup_orders.any? %>
+        <% @pickup_orders.each do |order| %>
+          <tr>
+            <td><strong><%= link_to order.order_number, admin_order_path(order) %></strong></td>
+            <td>
+              <div><%= order.customer_name %></div>
+              <small style="color: var(--ink-muted);"><%= order.customer_phone %></small>
+            </td>
+            <td>
+              <div><%= order.item_title %></div>
+              <% if order.total_price.present? %>
+                <small style="color: var(--accent); font-weight: 600;">ETB <%= format("%.2f", order.total_price) %></small>
+              <% end %>
+            </td>
+            <td>
+              <span class="badge badge-<%= order.payment_status %>"><%= t("statuses.#{order.payment_status}") %></span>
+              <% if order.receipt_image.attached? %>
+                <div style="margin-top: 6px;">
+                  <%= image_tag order.receipt_image, class: "thumb-sm", alt: "Receipt" %>
+                </div>
+              <% end %>
+            </td>
+            <td>
+              <%= form_with model: order, url: attach_receipt_admin_order_path(order), method: :patch, local: true, html: { multipart: true, style: "display: flex; gap: 6px; align-items: center; flex-wrap: wrap;" } do |f| %>
+                <%= f.file_field :receipt_image, accept: "image/*", class: "form-control", style: "max-width: 210px; padding: 6px 8px; font-size: 0.8rem;", required: true %>
+                <%= f.submit t("admin.clerk.upload_receipt_btn"), class: "btn btn-primary btn-sm" %>
+              <% end %>
+            </td>
+            <td>
+              <%= link_to t("admin.orders.details"), admin_order_path(order), class: "btn btn-ghost btn-sm" %>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--ink-muted); padding: 24px;"><%= t("admin.clerk.no_pickups") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+  <h2 style="font-size: 1.55rem; color: var(--primary);"><%= t("admin.dashboard.recent_orders") %></h2>
+  <%= link_to "#{t('admin.dashboard.view_all')} &rarr;".html_safe, admin_orders_path, style: "font-size: 0.88rem; font-weight: 600; color: var(--primary);" %>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th><%= t("order_show.phone") %></th>
+        <th><%= t("order_show.item_package") %></th>
+        <th><%= t("order_show.fulfillment") %></th>
+        <th><%= t("order_show.payment_method") %></th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @recent_orders.any? %>
+        <% @recent_orders.each do |order| %>
+          <tr>
+            <td><strong><%= link_to order.order_number, admin_order_path(order) %></strong></td>
+            <td>
+              <div><%= order.customer_name %></div>
+              <small style="color: var(--ink-muted);"><%= order.customer_phone %></small>
+            </td>
+            <td><%= order.item_title %></td>
+            <td><%= t("statuses.#{order.fulfillment_type}") %></td>
+            <td><span class="badge badge-<%= order.payment_status %>"><%= t("statuses.#{order.payment_status}") %></span></td>
+            <td><span class="badge badge-<%= order.order_status %>"><%= t("statuses.#{order.order_status}") %></span></td>
+            <td><%= link_to t("admin.orders.details"), admin_order_path(order), class: "btn btn-ghost btn-sm" %></td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--ink-muted); padding: 24px;"><%= t("admin.dashboard.no_orders") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

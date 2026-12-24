@@ -1,0 +1,84 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.orders.title") %></h1>
+    <p class="section-sub"><%= t("admin.orders.subtitle") %></p>
+  </div>
+
+  <div class="filter-bar">
+    <%= link_to t("admin.orders.all"), admin_orders_path, class: "filter-pill #{'active' if params[:payment_status].blank?}" %>
+    <%= link_to t("admin.orders.needs_verification"), admin_orders_path(payment_status: "pending_verification"), class: "filter-pill #{'active' if params[:payment_status] == 'pending_verification'}" %>
+    <%= link_to t("admin.orders.verified"), admin_orders_path(payment_status: "verified"), class: "filter-pill #{'active' if params[:payment_status] == 'verified'}" %>
+    <%= link_to t("admin.orders.pay_later"), admin_orders_path(payment_status: "unpaid"), class: "filter-pill #{'active' if params[:payment_status] == 'unpaid'}" %>
+  </div>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th><%= t("order_show.phone") %></th>
+        <th><%= t("order_show.item_package") %></th>
+        <th><%= t("order_show.fulfillment") %></th>
+        <th><%= t("order_show.payment_method") %></th>
+        <th>Receipt</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @orders.any? %>
+        <% @orders.each do |order| %>
+          <tr>
+            <td>
+              <strong><%= link_to order.order_number, admin_order_path(order) %></strong>
+              <div style="font-size: 0.78rem; color: var(--ink-muted);"><%= order.created_at.strftime("%b %d, %H:%M") %></div>
+            </td>
+            <td>
+              <div><%= order.customer_name %></div>
+              <small style="color: var(--ink-muted);"><%= order.customer_phone %></small>
+            </td>
+            <td>
+              <div><%= order.item_title %> (&times;<%= order.quantity %>)</div>
+              <% if order.total_price.present? %>
+                <small style="color: var(--accent); font-weight: 600;">ETB <%= format("%.2f", order.total_price) %></small>
+              <% end %>
+            </td>
+            <td>
+              <%= t("statuses.#{order.fulfillment_type}") %>
+              <% if order.preferred_date.present? %>
+                <div style="font-size: 0.78rem; color: var(--ink-muted);"><%= order.preferred_date.strftime("%b %d") %></div>
+              <% end %>
+            </td>
+            <td>
+              <span class="badge badge-<%= order.payment_status %>"><%= t("statuses.#{order.payment_status}") %></span>
+              <div style="font-size: 0.76rem; color: var(--ink-muted);"><%= order.payment_method == "pay_now" ? t("order_form.pay_now") : t("order_form.pay_later") %></div>
+            </td>
+            <td>
+              <% if order.receipt_image.attached? %>
+                <%= link_to admin_order_path(order) do %>
+                  <%= image_tag order.receipt_image, class: "thumb-sm", alt: "Receipt" %>
+                <% end %>
+              <% else %>
+                <span style="color: var(--ink-muted); font-size: 0.8rem;">—</span>
+              <% end %>
+            </td>
+            <td><span class="badge badge-<%= order.order_status %>"><%= t("statuses.#{order.order_status}") %></span></td>
+            <td>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <%= link_to t("admin.orders.review"), admin_order_path(order), class: "btn btn-ghost btn-sm" %>
+                <% if current_admin&.admin? && order.payment_status == "pending_verification" %>
+                  <%= button_to t("admin.orders.verify"), verify_payment_admin_order_path(order), method: :patch, class: "btn btn-primary btn-sm" %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--ink-muted); padding: 28px;"><%= t("admin.dashboard.no_orders") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

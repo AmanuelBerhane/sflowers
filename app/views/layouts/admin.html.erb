@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= t("admin.title_suffix") %> · <%= current_store.store_name %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <style>
+      :root {
+        --primary: <%= current_store.primary_color.presence || "#1F3A2E" %>;
+        --primary-hover: <%= current_store.primary_color.presence || "#1F3A2E" %>;
+        --accent: <%= current_store.accent_color.presence || "#C87D6B" %>;
+      }
+    </style>
+  </head>
+
+  <body class="admin-body">
+    <% if flash[:notice] %>
+      <div class="flash-banner flash-notice" role="status">
+        <span><%= flash[:notice] %></span>
+        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </div>
+    <% end %>
+    <% if flash[:alert] %>
+      <div class="flash-banner flash-alert" role="alert">
+        <span><%= flash[:alert] %></span>
+        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </div>
+    <% end %>
+
+    <header class="admin-header">
+      <div class="container admin-nav">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <% if current_store.logo.attached? %>
+            <%= image_tag current_store.logo, alt: current_store.store_name, class: "brand-logo", style: "height: 36px; max-width: 140px;" %>
+          <% end %>
+          <strong class="serif" style="font-size: 1.4rem;"><%= current_store.store_name %> <%= t("admin.title_suffix") %></strong>
+        </div>
+
+        <nav class="admin-tabs">
+          <% if current_admin&.admin? %>
+            <%= link_to t("admin.nav.overview"), admin_root_path, class: "admin-tab #{'active' if controller_name == 'dashboard'}" %>
+            <%= link_to t("admin.nav.orders"), admin_orders_path, class: "admin-tab #{'active' if controller_name == 'orders'}" %>
+            <%= link_to t("admin.nav.portfolio"), admin_portfolio_items_path, class: "admin-tab #{'active' if controller_name == 'portfolio_items'}" %>
+            <%= link_to t("admin.nav.packages"), admin_packages_path, class: "admin-tab #{'active' if controller_name == 'packages'}" %>
+            <%= link_to t("admin.nav.settings"), edit_admin_store_setting_path, class: "admin-tab #{'active' if controller_name == 'store_settings'}" %>
+            <%= link_to t("admin.nav.users"), admin_admin_users_path, class: "admin-tab #{'active' if controller_name == 'admin_users'}" %>
+          <% else %>
+            <%= link_to t("admin.nav.clerk_dashboard"), admin_root_path, class: "admin-tab #{'active' if controller_name == 'dashboard'}" %>
+            <%= link_to t("admin.nav.orders"), admin_orders_path, class: "admin-tab #{'active' if controller_name == 'orders'}" %>
+          <% end %>
+        </nav>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <%= render "shared/language_switcher" %>
+          <%= link_to t("admin.nav.view_storefront"), root_path, class: "btn btn-sm", style: "background: rgba(255,255,255,0.14); color: #fff;", target: "_blank" %>
+          <%= button_to t("admin.nav.sign_out"), admin_logout_path, method: :delete, class: "btn btn-sm", style: "background: var(--accent); color: #fff;" %>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="container">
+        <%= yield %>
+      </div>
+    </main>
+  </body>
+</html>

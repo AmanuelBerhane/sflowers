@@ -1,0 +1,47 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.users.title") %></h1>
+    <p class="section-sub"><%= t("admin.users.subtitle") %></p>
+  </div>
+  <%= link_to t("admin.users.new_btn"), new_admin_admin_user_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th><%= t("admin.users.name") %></th>
+        <th><%= t("admin.users.username") %></th>
+        <th><%= t("admin.users.email") %></th>
+        <th><%= t("admin.users.role") %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @admin_users.each do |user| %>
+        <tr>
+          <td>
+            <strong><%= user.name %></strong>
+            <% if user == current_admin %>
+              <span class="badge badge-active" style="margin-left: 6px;"><%= t("admin.users.you_badge") %></span>
+            <% end %>
+          </td>
+          <td><code><%= user.username %></code></td>
+          <td><%= user.email %></td>
+          <td>
+            <% if user.admin? %>
+              <span class="badge badge-verified"><%= t("admin.users.role_admin") %></span>
+            <% else %>
+              <span class="badge badge-pending_verification"><%= t("admin.users.role_clerk") %></span>
+            <% end %>
+          </td>
+          <td>
+            <% unless user == current_admin %>
+              <%= button_to t("admin.users.remove"), admin_admin_user_path(user), method: :delete, data: { turbo_confirm: "Remove #{user.name}?" }, class: "btn btn-danger btn-sm" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

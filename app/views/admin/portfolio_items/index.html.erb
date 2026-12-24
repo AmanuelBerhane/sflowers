@@ -1,0 +1,54 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.portfolio.title") %></h1>
+    <p class="section-sub"><%= t("admin.portfolio.subtitle") %></p>
+  </div>
+  <%= link_to t("admin.portfolio.upload_btn"), new_admin_portfolio_item_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Featured</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @portfolio_items.any? %>
+        <% @portfolio_items.each do |item| %>
+          <tr>
+            <td>
+              <% if item.image.attached? %>
+                <%= image_tag item.image, class: "thumb-sm", alt: item.title %>
+              <% else %>
+                <span style="color: var(--ink-muted); font-size: 0.8rem;">No image</span>
+              <% end %>
+            </td>
+            <td>
+              <strong><%= item.title %></strong>
+              <% if item.description.present? %>
+                <div style="color: var(--ink-muted); font-size: 0.82rem; max-width: 340px;"><%= truncate(item.description, length: 90) %></div>
+              <% end %>
+            </td>
+            <td><span class="badge badge-unpaid"><%= item.category %></span></td>
+            <td><%= item.featured? ? "Yes" : "No" %></td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <%= link_to "Edit", edit_admin_portfolio_item_path(item), class: "btn btn-ghost btn-sm" %>
+                <%= button_to "Delete", admin_portfolio_item_path(item), method: :delete, data: { turbo_confirm: "Remove this portfolio photo?" }, class: "btn btn-danger btn-sm" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="5" style="text-align: center; color: var(--ink-muted); padding: 28px;">No portfolio photos uploaded yet.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

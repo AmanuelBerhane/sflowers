@@ -1,0 +1,81 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.dashboard.title") %></h1>
+    <p class="section-sub"><%= t("admin.dashboard.subtitle") %></p>
+  </div>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <%= link_to t("admin.dashboard.upload_photo"), new_admin_portfolio_item_path, class: "btn btn-primary btn-sm" %>
+    <%= link_to t("admin.dashboard.new_package"), new_admin_package_path, class: "btn btn-outline btn-sm" %>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.dashboard.pending_reviews") %></div>
+    <div class="stat-value" style="color: var(--warning);"><%= @pending_verifications_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.dashboard.total_orders") %></div>
+    <div class="stat-value"><%= @orders_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.dashboard.portfolio_photos") %></div>
+    <div class="stat-value"><%= @portfolio_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><%= t("admin.dashboard.active_packages") %></div>
+    <div class="stat-value"><%= @active_packages_count %></div>
+  </div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+  <h2 style="font-size: 1.55rem; color: var(--primary);"><%= t("admin.dashboard.recent_orders") %></h2>
+  <%= link_to "#{t('admin.dashboard.view_all')} &rarr;".html_safe, admin_orders_path, style: "font-size: 0.88rem; font-weight: 600; color: var(--primary);" %>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th><%= t("order_show.phone") %></th>
+        <th><%= t("order_show.item_package") %></th>
+        <th><%= t("order_show.fulfillment") %></th>
+        <th><%= t("order_show.payment_method") %></th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @recent_orders.any? %>
+        <% @recent_orders.each do |order| %>
+          <tr>
+            <td><strong><%= link_to order.order_number, admin_order_path(order) %></strong></td>
+            <td>
+              <div><%= order.customer_name %></div>
+              <small style="color: var(--ink-muted);"><%= order.customer_phone %></small>
+            </td>
+            <td><%= order.item_title %> (&times;<%= order.quantity %>)</td>
+            <td><%= t("statuses.#{order.fulfillment_type}") %></td>
+            <td>
+              <span class="badge badge-<%= order.payment_status %>"><%= t("statuses.#{order.payment_status}") %></span>
+            </td>
+            <td><span class="badge badge-<%= order.order_status %>"><%= t("statuses.#{order.order_status}") %></span></td>
+            <td>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <%= link_to t("admin.orders.details"), admin_order_path(order), class: "btn btn-ghost btn-sm" %>
+                <% if order.payment_method == "pay_now" && order.payment_status == "pending_verification" %>
+                  <%= button_to t("admin.orders.verify"), verify_payment_admin_order_path(order), method: :patch, class: "btn btn-primary btn-sm" %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--ink-muted); padding: 28px;"><%= t("admin.dashboard.no_orders") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

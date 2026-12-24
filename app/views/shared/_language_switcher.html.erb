@@ -1,0 +1,4 @@
+<div class="lang-switch" aria-label="Language switcher">
+  <%= link_to "EN", switch_locale_path(:en), class: (I18n.locale == :en ? "active" : "") %>
+  <%= link_to "አማ", switch_locale_path(:am), class: (I18n.locale == :am ? "active" : "") %>
+</div>

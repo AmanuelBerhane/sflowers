@@ -1,0 +1,56 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.packages.title") %></h1>
+    <p class="section-sub"><%= t("admin.packages.subtitle") %></p>
+  </div>
+  <%= link_to t("admin.packages.new_btn"), new_admin_package_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>Package</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th>Featured</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @packages.any? %>
+        <% @packages.each do |pkg| %>
+          <tr>
+            <td>
+              <% if pkg.image.attached? %>
+                <%= image_tag pkg.image, class: "thumb-sm", alt: pkg.name %>
+              <% else %>
+                <span style="color: var(--ink-muted); font-size: 0.8rem;">No image</span>
+              <% end %>
+            </td>
+            <td>
+              <strong><%= pkg.name %></strong>
+              <% if pkg.description.present? %>
+                <div style="color: var(--ink-muted); font-size: 0.82rem; max-width: 340px;"><%= truncate(pkg.description, length: 90) %></div>
+              <% end %>
+            </td>
+            <td><strong>ETB <%= format("%.2f", pkg.price) %></strong></td>
+            <td><span class="badge <%= pkg.active? ? 'badge-active' : 'badge-inactive' %>"><%= pkg.active? ? "Active" : "Hidden" %></span></td>
+            <td><%= pkg.featured? ? "Yes" : "No" %></td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <%= link_to "Edit", edit_admin_package_path(pkg), class: "btn btn-ghost btn-sm" %>
+                <%= button_to "Delete", admin_package_path(pkg), method: :delete, data: { turbo_confirm: "Delete this package?" }, class: "btn btn-danger btn-sm" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--ink-muted); padding: 28px;">No packages configured yet.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

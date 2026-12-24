@@ -1,0 +1,206 @@
+<div class="section-head" style="margin-bottom: 24px;">
+  <div>
+    <h1 style="font-size: 2.2rem; color: var(--primary);"><%= t("admin.settings.title") %></h1>
+    <p class="section-sub"><%= t("admin.settings.subtitle") %></p>
+  </div>
+</div>
+
+<div class="location-grid" style="align-items: start;">
+  <div class="form-card">
+    <% if @store_setting.errors.any? %>
+      <div class="error-box">
+        <ul>
+          <% @store_setting.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @store_setting, url: admin_store_setting_path, method: :patch, local: true, html: { multipart: true } do |f| %>
+      <div class="form-group">
+        <%= f.label :store_name, t("admin.settings.store_name"), class: "form-label" %>
+        <%= f.text_field :store_name, class: "form-control", required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :logo, t("admin.settings.logo"), class: "form-label" %>
+        <% if @store_setting.logo.attached? %>
+          <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 12px;">
+            <%= image_tag @store_setting.logo, class: "brand-logo", style: "height: 48px; max-width: 180px;" %>
+            <span style="font-size: 0.84rem; color: var(--ink-muted);"><%= t("admin.settings.current_logo") %></span>
+          </div>
+        <% end %>
+        <%= f.file_field :logo, accept: "image/*", class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :tagline, t("admin.settings.tagline"), class: "form-label" %>
+        <%= f.text_field :tagline, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :phone_numbers, t("admin.settings.phone_numbers"), class: "form-label" %>
+        <%= f.text_area :phone_numbers, rows: 3, class: "form-control", placeholder: "+251 911 234 567\n+251 911 987 654" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :address, t("admin.settings.address"), class: "form-label" %>
+        <%= f.text_area :address, rows: 2, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :opening_hours, t("admin.settings.opening_hours"), class: "form-label" %>
+        <%= f.text_field :opening_hours, class: "form-control" %>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <%= f.label :latitude, t("admin.settings.latitude"), class: "form-label" %>
+          <%= f.number_field :latitude, step: :any, class: "form-control", placeholder: "e.g. 9.0192" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :longitude, t("admin.settings.longitude"), class: "form-label" %>
+          <%= f.number_field :longitude, step: :any, class: "form-control", placeholder: "e.g. 38.7525" %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :payment_instructions, t("admin.settings.payment_instructions"), class: "form-label" %>
+        <%= f.text_area :payment_instructions, rows: 4, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :shop_photos, t("admin.settings.shop_photos"), class: "form-label" %>
+        <%= f.file_field :shop_photos, multiple: true, accept: "image/*", class: "form-control" %>
+        <small style="color: var(--ink-muted); font-size: 0.8rem;"><%= t("admin.settings.shop_photos_hint") %></small>
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 24px 0;">
+
+      <div style="margin-bottom: 14px;">
+        <h3 style="font-size: 1.35rem; color: var(--primary); margin-bottom: 4px;"><%= t("admin.settings.theme_heading") %></h3>
+        <p style="font-size: 0.85rem; color: var(--ink-muted); margin: 0;"><%= t("admin.settings.theme_sub") %></p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <%= f.label :bg_color, t("admin.settings.bg_color"), class: "form-label" %>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <%= f.color_field :bg_color, class: "form-control", style: "width: 56px; height: 42px; padding: 4px; cursor: pointer;", data: { theme_picker: "bg_color" } %>
+            <code style="font-size: 0.82rem; color: var(--ink-muted);" data-theme-hex="bg_color"><%= @store_setting.bg_color %></code>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :surface_color, t("admin.settings.surface_color"), class: "form-label" %>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <%= f.color_field :surface_color, class: "form-control", style: "width: 56px; height: 42px; padding: 4px; cursor: pointer;", data: { theme_picker: "surface_color" } %>
+            <code style="font-size: 0.82rem; color: var(--ink-muted);" data-theme-hex="surface_color"><%= @store_setting.surface_color %></code>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :primary_color, t("admin.settings.primary_color"), class: "form-label" %>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <%= f.color_field :primary_color, class: "form-control", style: "width: 56px; height: 42px; padding: 4px; cursor: pointer;", data: { theme_picker: "primary_color" } %>
+            <code style="font-size: 0.82rem; color: var(--ink-muted);" data-theme-hex="primary_color"><%= @store_setting.primary_color %></code>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :accent_color, t("admin.settings.accent_color"), class: "form-label" %>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <%= f.color_field :accent_color, class: "form-control", style: "width: 56px; height: 42px; padding: 4px; cursor: pointer;", data: { theme_picker: "accent_color" } %>
+            <code style="font-size: 0.82rem; color: var(--ink-muted);" data-theme-hex="accent_color"><%= @store_setting.accent_color %></code>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :ink_color, t("admin.settings.ink_color"), class: "form-label" %>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <%= f.color_field :ink_color, class: "form-control", style: "width: 56px; height: 42px; padding: 4px; cursor: pointer;", data: { theme_picker: "ink_color" } %>
+            <code style="font-size: 0.82rem; color: var(--ink-muted);" data-theme-hex="ink_color"><%= @store_setting.ink_color %></code>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 18px;">
+        <button type="button" id="reset-theme-btn" class="btn btn-ghost btn-sm"><%= t("admin.settings.reset_theme") %></button>
+      </div>
+
+      <%= f.submit t("admin.settings.save"), class: "btn btn-primary", style: "width: 100%;" %>
+    <% end %>
+  </div>
+
+  <div>
+    <div class="form-card" style="margin-bottom: 20px;">
+      <h3 style="font-size: 1.4rem; color: var(--primary); margin-bottom: 10px;"><%= t("admin.settings.map_preview") %></h3>
+      <p style="font-size: 0.86rem; color: var(--ink-muted); margin-top: 0;">
+        <%= t("admin.settings.map_preview_sub") %>
+      </p>
+      <div class="map-frame-wrap" style="min-height: 300px;">
+        <% if @store_setting.coordinates_present? %>
+          <iframe
+            title="Admin Map Preview"
+            src="<%= @store_setting.google_maps_embed_url %>"
+            loading="lazy"
+            style="min-height: 300px;">
+          </iframe>
+        <% else %>
+          <div style="padding: 32px; text-align: center; color: var(--ink-muted);"><%= t("visit.map_empty") %></div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @store_setting.shop_photos.attached? %>
+      <div class="form-card">
+        <h3 style="font-size: 1.4rem; color: var(--primary); margin-bottom: 12px;"><%= t("admin.settings.shop_photos") %></h3>
+        <div class="shop-photos-grid" style="grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;">
+          <% @store_setting.shop_photos.each do |photo| %>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <%= image_tag photo, class: "shop-photo-thumb", alt: @store_setting.store_name, style: "cursor: default;" %>
+              <%= button_to t("admin.settings.remove_photo"),
+                    remove_shop_photo_admin_store_setting_path(attachment_id: photo.id),
+                    method: :delete,
+                    class: "btn btn-danger btn-sm",
+                    style: "width: 100%;" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const defaults = {
+      bg_color: "#FAF7F2",
+      surface_color: "#FFFFFF",
+      primary_color: "#1F3A2E",
+      accent_color: "#C87D6B",
+      ink_color: "#1C2B23"
+    };
+
+    document.querySelectorAll("[data-theme-picker]").forEach(function (input) {
+      const key = input.dataset.themePicker;
+      const hexLabel = document.querySelector("[data-theme-hex='" + key + "']");
+      input.addEventListener("input", function () {
+        if (hexLabel) hexLabel.textContent = input.value.toUpperCase();
+      });
+    });
+
+    const resetBtn = document.getElementById("reset-theme-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        Object.keys(defaults).forEach(function (key) {
+          const input = document.querySelector("[data-theme-picker='" + key + "']");
+          const hexLabel = document.querySelector("[data-theme-hex='" + key + "']");
+          if (input) input.value = defaults[key];
+          if (hexLabel) hexLabel.textContent = defaults[key];
+        });
+      });
+    }
+  });
+</script>

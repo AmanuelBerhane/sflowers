@@ -1,0 +1,60 @@
+<div class="form-card" style="max-width: 640px;">
+  <h1 style="font-size: 1.9rem; color: var(--primary); margin-bottom: 18px;">
+    <%= @portfolio_item.new_record? ? "Upload Portfolio Photo" : "Edit Portfolio Item" %>
+  </h1>
+
+  <% if @portfolio_item.errors.any? %>
+    <div class="error-box">
+      <ul>
+        <% @portfolio_item.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: [ :admin, @portfolio_item ], local: true, html: { multipart: true } do |f| %>
+    <div class="form-group">
+      <%= f.label :title, "Title *", class: "form-label" %>
+      <%= f.text_field :title, class: "form-control", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :category, "Category *", class: "form-label" %>
+      <%= f.select :category, PortfolioItem::CATEGORIES, {}, class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :image, "Photo", class: "form-label" %>
+      <% if @portfolio_item.image.attached? %>
+        <div style="margin-bottom: 8px;">
+          <%= image_tag @portfolio_item.image, style: "max-height: 140px; border-radius: var(--radius-sm);" %>
+        </div>
+      <% end %>
+      <%= f.file_field :image, accept: "image/*", class: "form-control" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :description, "Description", class: "form-label" %>
+      <%= f.text_area :description, rows: 3, class: "form-control" %>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <%= f.label :position, "Display Order", class: "form-label" %>
+        <%= f.number_field :position, class: "form-control" %>
+      </div>
+      <div class="form-group" style="justify-content: center;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; margin-top: 18px;">
+          <%= f.check_box :featured %>
+          <span>Featured on storefront</span>
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 8px;">
+      <%= f.submit class: "btn btn-primary" %>
+      <%= link_to "Cancel", admin_portfolio_items_path, class: "btn btn-ghost" %>
+    </div>
+  <% end %>
+</div>

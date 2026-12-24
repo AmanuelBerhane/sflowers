@@ -1,0 +1,9 @@
+#!/bin/bash -e
+
+# If running the rails server then create/migrate existing database and seed on first boot
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare
+  ./bin/rails runner 'Rails.application.load_seed if AdminUser.none?'
+fi
+
+exec "${@}"

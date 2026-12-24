@@ -1,0 +1,595 @@
+<% content_for :title, current_store.store_name %>
+
+<header class="site-header">
+  <div class="container navbar">
+    <a href="#top" class="brand">
+      <% if current_store.logo.attached? %>
+        <%= image_tag current_store.logo, alt: current_store.store_name, class: "brand-logo" %>
+      <% else %>
+        <span class="brand-monogram"><%= current_store.store_name.first&.upcase || "F" %></span>
+      <% end %>
+      <span class="brand-name"><%= current_store.store_name %></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#packages"><%= t("nav.packages") %></a>
+      <a href="#portfolio"><%= t("nav.portfolio") %></a>
+      <a href="#order"><%= t("nav.order_now") %></a>
+      <a href="#visit"><%= t("nav.visit_map") %></a>
+    </nav>
+
+    <div class="nav-actions">
+      <%= render "shared/language_switcher" %>
+      <% if current_store.phone_list.any? %>
+        <a href="tel:<%= current_store.phone_list.first.gsub(/[^+\d]/, '') %>" class="phone-pill">
+          <span>&#9742;</span>
+          <span><%= current_store.phone_list.first %></span>
+        </a>
+      <% end %>
+      <%= link_to t("nav.admin"), admin_signed_in? ? admin_root_path : admin_login_path, class: "btn btn-ghost btn-sm" %>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow"><%= t("hero.eyebrow") %></span>
+        <h1><%= current_store.store_name %></h1>
+        <p class="hero-lead">
+          <%= current_store.tagline.presence || t("hero.default_tagline") %>
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#order" class="btn btn-primary"><%= t("hero.place_order") %></a>
+          <a href="#packages" class="btn btn-outline"><%= t("hero.explore_packages") %></a>
+        </div>
+
+        <div class="hero-meta">
+          <% if current_store.phone_list.any? %>
+            <div>
+              <strong><%= t("hero.call_or_message") %></strong>
+              <span><%= current_store.phone_list.join(" · ") %></span>
+            </div>
+          <% end %>
+          <% if current_store.opening_hours.present? %>
+            <div>
+              <strong><%= t("hero.shop_hours") %></strong>
+              <span><%= current_store.opening_hours %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="hero-showcase">
+        <% hero_item = @portfolio_items.find { |p| p.image.attached? } || @packages.find { |p| p.image.attached? } %>
+        <% if hero_item&.image&.attached? %>
+          <%= image_tag hero_item.image, alt: current_store.store_name %>
+          <div class="hero-showcase-caption">
+            <span><%= hero_item.respond_to?(:title) ? hero_item.title : hero_item.name %></span>
+            <a href="#portfolio" style="color: var(--primary); font-weight: 600;"><%= t("hero.view_gallery") %> &rarr;</a>
+          </div>
+        <% else %>
+          <div style="aspect-ratio: 4/3; display: grid; place-items: center; background: var(--surface-soft); border-radius: var(--radius-md); color: var(--ink-muted);">
+            <%= t("hero.fresh_daily") %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packages -->
+  <section id="packages" class="section reveal">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><%= t("packages.eyebrow") %></span>
+          <h2><%= t("packages.title") %></h2>
+          <p class="section-sub"><%= t("packages.subtitle") %></p>
+        </div>
+      </div>
+
+      <% if @packages.any? %>
+        <div class="cards-grid">
+          <% @packages.each do |pkg| %>
+            <article class="card">
+              <div class="card-media">
+                <% if pkg.image.attached? %>
+                  <%= image_tag pkg.image, alt: pkg.name %>
+                <% else %>
+                  <div style="height: 100%; display: grid; place-items: center; color: var(--ink-muted);"><%= t("packages.no_image") %></div>
+                <% end %>
+                <% if pkg.featured? %>
+                  <span class="card-badge card-badge-featured"><%= t("packages.most_popular") %></span>
+                <% end %>
+              </div>
+              <div class="card-body">
+                <div class="card-title-row">
+                  <h3 class="card-title"><%= pkg.name %></h3>
+                  <span class="card-price">ETB <%= format("%.2f", pkg.price) %></span>
+                </div>
+                <% if pkg.description.present? %>
+                  <p class="card-desc"><%= pkg.description %></p>
+                <% end %>
+                <% if pkg.included_list.any? %>
+                  <ul class="package-items">
+                    <% pkg.included_list.each do |line| %>
+                      <li><%= line %></li>
+                    <% end %>
+                  </ul>
+                <% end %>
+                <div class="card-footer">
+                  <button type="button"
+                          class="btn btn-primary"
+                          style="width: 100%;"
+                          data-select-order="Package:<%= pkg.id %>">
+                    <%= t("packages.order_button") %>
+                  </button>
+                </div>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="section-sub"><%= t("packages.empty") %></p>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Portfolio Continuous Marquee -->
+  <section id="portfolio" class="section section-alt reveal">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><%= t("portfolio.eyebrow") %></span>
+          <h2><%= t("portfolio.title") %></h2>
+          <p class="section-sub"><%= t("portfolio.subtitle") %></p>
+        </div>
+      </div>
+    </div>
+
+    <% if @portfolio_items.any? %>
+      <% marquee_duration = [(@portfolio_items.size * 7.0), 24.0].max %>
+      <div class="portfolio-marquee" id="portfolio-marquee">
+        <div class="portfolio-marquee-track" id="portfolio-marquee-track" style="--marquee-duration: <%= marquee_duration %>s;">
+          <% 2.times do |copy_idx| %>
+            <% @portfolio_items.each do |item| %>
+              <article class="marquee-card portfolio-card"
+                       data-category="<%= item.category %>"
+                       data-clone="<%= copy_idx == 1 %>"
+                       tabindex="0"
+                       data-lightbox-src="<%= item.image.attached? ? url_for(item.image) : '' %>"
+                       data-lightbox-title="<%= item.title %>">
+                <% if item.image.attached? %>
+                  <%= image_tag item.image, alt: item.title %>
+                <% else %>
+                  <div style="height: 100%; display: grid; place-items: center; color: var(--ink-muted);"><%= t("portfolio.photo") %></div>
+                <% end %>
+                <div class="marquee-overlay">
+                  <h3 class="marquee-title"><%= item.title %></h3>
+                  <% if item.description.present? %>
+                    <p class="marquee-desc"><%= item.description %></p>
+                  <% end %>
+                </div>
+              </article>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="container">
+        <p class="section-sub"><%= t("portfolio.empty") %></p>
+      </div>
+    <% end %>
+  </section>
+
+  <!-- Guest Order Form -->
+  <section id="order" class="section reveal">
+    <div class="container">
+      <div class="order-layout">
+        <div class="order-info-card">
+          <span class="eyebrow" style="color: #F4C95D;"><%= t("order_form.eyebrow") %></span>
+          <h3><%= t("order_form.title") %></h3>
+          <p><%= t("order_form.subtitle") %></p>
+
+          <ul class="order-steps">
+            <li>
+              <span class="step-num">1</span>
+              <span><%= t("order_form.step1") %></span>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <span><%= t("order_form.step2") %></span>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <span><%= t("order_form.step3_html") %></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <% if @order.errors.any? %>
+            <div class="error-box">
+              <strong><%= t("order_form.error_heading") %></strong>
+              <ul>
+                <% @order.errors.full_messages.each do |msg| %>
+                  <li><%= msg %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <%= form_with model: @order, url: orders_path, local: true, html: { multipart: true, id: "guest-order-form" } do |f| %>
+            <div class="form-grid">
+              <div class="form-group full">
+                <%= f.label :selected_item, t("order_form.selected_item"), class: "form-label" %>
+                <select name="order[selected_item]" id="order_selected_item" class="form-control" required>
+                  <option value=""><%= t("order_form.select_placeholder") %></option>
+                  <% if @packages.any? %>
+                    <optgroup label="<%= t("order_form.packages_group") %>">
+                      <% @packages.each do |pkg| %>
+                        <option value="Package:<%= pkg.id %>"
+                                data-image-url="<%= pkg.image.attached? ? url_for(pkg.image) : '' %>"
+                                data-item-title="<%= pkg.name %>"
+                                data-item-subtitle="ETB <%= format('%.2f', pkg.price) %>"
+                                <%= "selected" if @order.selected_item == "Package:#{pkg.id}" %>>
+                          <%= pkg.display_name %>
+                        </option>
+                      <% end %>
+                    </optgroup>
+                  <% end %>
+                  <% if @portfolio_items.any? %>
+                    <optgroup label="<%= t("order_form.portfolio_group") %>">
+                      <% @portfolio_items.each do |item| %>
+                        <option value="PortfolioItem:<%= item.id %>"
+                                data-image-url="<%= item.image.attached? ? url_for(item.image) : '' %>"
+                                data-item-title="<%= item.title %>"
+                                data-item-subtitle="<%= item.category %>"
+                                <%= "selected" if @order.selected_item == "PortfolioItem:#{item.id}" %>>
+                          <%= item.display_name %>
+                        </option>
+                      <% end %>
+                    </optgroup>
+                  <% end %>
+                </select>
+
+                <div id="selected-item-preview" class="selected-item-preview">
+                  <img id="selected-item-preview-img" src="" alt="" style="display: none;">
+                  <div>
+                    <div id="selected-item-preview-title" class="selected-item-preview-title"></div>
+                    <div id="selected-item-preview-sub" class="selected-item-preview-sub"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <%= f.label :customer_name, t("order_form.customer_name"), class: "form-label" %>
+                <%= f.text_field :customer_name, class: "form-control", placeholder: t("order_form.customer_name_placeholder"), required: true %>
+              </div>
+
+              <div class="form-group">
+                <%= f.label :customer_phone, t("order_form.customer_phone"), class: "form-label" %>
+                <%= f.telephone_field :customer_phone, class: "form-control", placeholder: t("order_form.customer_phone_placeholder"), required: true %>
+              </div>
+
+              <div class="form-group full">
+                <span class="form-label"><%= t("order_form.fulfillment_option") %></span>
+                <div class="segmented">
+                  <div class="segmented-option">
+                    <%= f.radio_button :fulfillment_type, "delivery", id: "fulfillment_delivery" %>
+                    <label for="fulfillment_delivery">
+                      <%= t("order_form.delivery") %>
+                      <small style="font-weight: 400; color: var(--ink-muted);"><%= t("order_form.delivery_sub") %></small>
+                    </label>
+                  </div>
+                  <div class="segmented-option">
+                    <%= f.radio_button :fulfillment_type, "pickup", id: "fulfillment_pickup" %>
+                    <label for="fulfillment_pickup">
+                      <%= t("order_form.pickup") %>
+                      <small style="font-weight: 400; color: var(--ink-muted);"><%= t("order_form.pickup_sub") %></small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full" id="delivery-address-group">
+                <%= f.label :delivery_address, t("order_form.delivery_address"), class: "form-label" %>
+                <%= f.text_area :delivery_address, rows: 2, class: "form-control", placeholder: t("order_form.delivery_address_placeholder") %>
+              </div>
+
+              <div class="form-group full">
+                <span class="form-label"><%= t("order_form.payment_option") %></span>
+                <div class="segmented">
+                  <div class="segmented-option">
+                    <%= f.radio_button :payment_method, "pay_now", id: "payment_pay_now" %>
+                    <label for="payment_pay_now">
+                      <%= t("order_form.pay_now") %>
+                      <small style="font-weight: 400; color: var(--ink-muted);"><%= t("order_form.pay_now_sub") %></small>
+                    </label>
+                  </div>
+                  <div class="segmented-option">
+                    <%= f.radio_button :payment_method, "pay_later", id: "payment_pay_later" %>
+                    <label for="payment_pay_later">
+                      <%= t("order_form.pay_later") %>
+                      <small style="font-weight: 400; color: var(--ink-muted);"><%= t("order_form.pay_later_sub") %></small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-box" id="pay-now-box" style="display: none;">
+              <% if current_store.payment_instructions.present? %>
+                <div class="payment-instructions">
+                  <strong><%= t("order_form.payment_instructions") %></strong><br><%= current_store.payment_instructions %>
+                </div>
+              <% end %>
+              <div class="form-group" style="margin-bottom: 0;">
+                <%= f.label :receipt_image, t("order_form.receipt_label"), class: "form-label" %>
+                <%= f.file_field :receipt_image, accept: "image/*", class: "form-control", id: "receipt-file-input" %>
+                <img id="receipt-preview" class="receipt-preview" alt="Receipt preview">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <%= f.label :notes, t("order_form.notes_label"), class: "form-label" %>
+              <%= f.text_area :notes, rows: 2, class: "form-control", placeholder: t("order_form.notes_placeholder") %>
+            </div>
+
+            <%= f.submit t("order_form.submit"), class: "btn btn-primary", style: "width: 100%; padding: 14px;" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visit & Map -->
+  <section id="visit" class="section section-alt reveal">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><%= t("visit.eyebrow") %></span>
+          <h2><%= t("visit.title") %></h2>
+          <p class="section-sub"><%= t("visit.subtitle") %></p>
+        </div>
+      </div>
+
+      <div class="location-grid">
+        <div class="location-details">
+          <div class="detail-block">
+            <h4><%= t("visit.address_heading") %></h4>
+            <p><%= current_store.address.presence || t("visit.address_empty") %></p>
+          </div>
+
+          <div class="detail-block">
+            <h4><%= t("visit.phones_heading") %></h4>
+            <% if current_store.phone_list.any? %>
+              <div class="phone-list">
+                <% current_store.phone_list.each do |phone| %>
+                  <a href="tel:<%= phone.gsub(/[^+\d]/, '') %>"><%= phone %></a>
+                <% end %>
+              </div>
+            <% else %>
+              <p><%= t("visit.phones_empty") %></p>
+            <% end %>
+          </div>
+
+          <% if current_store.opening_hours.present? %>
+            <div class="detail-block">
+              <h4><%= t("visit.hours_heading") %></h4>
+              <p><%= current_store.opening_hours %></p>
+            </div>
+          <% end %>
+
+          <% if current_store.coordinates_present? %>
+            <div class="detail-block">
+              <h4><%= t("visit.coords_heading") %></h4>
+              <p style="font-size: 0.9rem; color: var(--ink-muted); margin-bottom: 12px;">
+                <%= current_store.latitude %>, <%= current_store.longitude %>
+              </p>
+              <%= link_to t("visit.open_maps"), current_store.google_maps_link_url, target: "_blank", rel: "noopener", class: "btn btn-outline btn-sm" %>
+            </div>
+          <% end %>
+
+          <% if current_store.shop_photos.attached? %>
+            <div class="detail-block">
+              <h4><%= t("visit.shop_photos_heading") %></h4>
+              <div class="shop-photos-grid">
+                <% current_store.shop_photos.each do |photo| %>
+                  <%= image_tag photo,
+                        alt: current_store.store_name,
+                        class: "shop-photo-thumb",
+                        data: { lightbox_src: url_for(photo), lightbox_title: current_store.store_name } %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="map-frame-wrap">
+          <% if current_store.coordinates_present? %>
+            <iframe
+              title="Store Location Map"
+              src="<%= current_store.google_maps_embed_url %>"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          <% else %>
+            <div style="height: 100%; display: grid; place-items: center; padding: 24px; color: var(--ink-muted); text-align: center;">
+              <%= t("visit.map_empty") %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; <%= Date.current.year %> <%= current_store.store_name %>. <%= t("footer.rights") %></span>
+    <span><%= link_to t("footer.admin_portal"), admin_signed_in? ? admin_root_path : admin_login_path %></span>
+  </div>
+</footer>
+
+<!-- Lightbox Modal -->
+<div class="modal-backdrop" id="lightbox-modal" aria-hidden="true">
+  <div class="modal-content">
+    <img id="lightbox-img" src="" alt="">
+    <div class="modal-footer">
+      <strong id="lightbox-title" class="serif" style="font-size: 1.35rem; color: var(--primary);"></strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="lightbox-close"><%= t("portfolio.close") %></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const revealEls = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      revealEls.forEach(function (el) { observer.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add("is-visible"); });
+    }
+
+    const filterPills = document.querySelectorAll(".filter-pill");
+    const portfolioCards = document.querySelectorAll(".portfolio-card");
+    const marqueeTrack = document.getElementById("portfolio-marquee-track");
+
+    filterPills.forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        filterPills.forEach(function (p) { p.classList.remove("active"); });
+        pill.classList.add("active");
+        const cat = pill.dataset.filter;
+        let visibleCount = 0;
+
+        portfolioCards.forEach(function (card) {
+          const matches = (cat === "all" || card.dataset.category === cat);
+          card.style.display = matches ? "" : "none";
+          if (matches && card.dataset.clone === "false") visibleCount++;
+        });
+
+        if (marqueeTrack) {
+          marqueeTrack.style.setProperty("--marquee-duration", Math.max(visibleCount * 7.0, 20) + "s");
+        }
+      });
+    });
+
+    const itemSelect = document.getElementById("order_selected_item");
+    const previewBox = document.getElementById("selected-item-preview");
+    const previewImg = document.getElementById("selected-item-preview-img");
+    const previewTitle = document.getElementById("selected-item-preview-title");
+    const previewSub = document.getElementById("selected-item-preview-sub");
+
+    function syncSelectedPreview() {
+      if (!itemSelect || !previewBox) return;
+      const opt = itemSelect.options[itemSelect.selectedIndex];
+      if (!opt || !opt.value) {
+        previewBox.classList.remove("visible");
+        return;
+      }
+      const imgUrl = opt.dataset.imageUrl || "";
+      previewTitle.textContent = opt.dataset.itemTitle || opt.textContent;
+      previewSub.textContent = opt.dataset.itemSubtitle || "";
+      if (imgUrl) {
+        previewImg.src = imgUrl;
+        previewImg.alt = previewTitle.textContent;
+        previewImg.style.display = "block";
+      } else {
+        previewImg.style.display = "none";
+      }
+      previewBox.classList.add("visible");
+    }
+
+    if (itemSelect) {
+      itemSelect.addEventListener("change", syncSelectedPreview);
+      syncSelectedPreview();
+    }
+
+    document.querySelectorAll("[data-select-order]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (itemSelect) {
+          itemSelect.value = btn.dataset.selectOrder;
+          syncSelectedPreview();
+        }
+        document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    const deliveryRadio = document.getElementById("fulfillment_delivery");
+    const pickupRadio = document.getElementById("fulfillment_pickup");
+    const addressGroup = document.getElementById("delivery-address-group");
+    const addressField = document.getElementById("order_delivery_address");
+
+    function syncFulfillment() {
+      const isDelivery = deliveryRadio && deliveryRadio.checked;
+      if (addressGroup) addressGroup.style.display = isDelivery ? "" : "none";
+      if (addressField) addressField.required = isDelivery;
+    }
+    if (deliveryRadio) deliveryRadio.addEventListener("change", syncFulfillment);
+    if (pickupRadio) pickupRadio.addEventListener("change", syncFulfillment);
+    syncFulfillment();
+
+    const payNowRadio = document.getElementById("payment_pay_now");
+    const payLaterRadio = document.getElementById("payment_pay_later");
+    const payNowBox = document.getElementById("pay-now-box");
+    const receiptInput = document.getElementById("receipt-file-input");
+    const receiptPreview = document.getElementById("receipt-preview");
+
+    function syncPayment() {
+      const isPayNow = payNowRadio && payNowRadio.checked;
+      if (payNowBox) payNowBox.style.display = isPayNow ? "block" : "none";
+      if (receiptInput) receiptInput.required = isPayNow;
+    }
+    if (payNowRadio) payNowRadio.addEventListener("change", syncPayment);
+    if (payLaterRadio) payLaterRadio.addEventListener("change", syncPayment);
+    syncPayment();
+
+    if (receiptInput && receiptPreview) {
+      receiptInput.addEventListener("change", function () {
+        const file = receiptInput.files && receiptInput.files[0];
+        if (file) {
+          receiptPreview.src = URL.createObjectURL(file);
+          receiptPreview.style.display = "block";
+        } else {
+          receiptPreview.style.display = "none";
+        }
+      });
+    }
+
+    const modal = document.getElementById("lightbox-modal");
+    const modalImg = document.getElementById("lightbox-img");
+    const modalTitle = document.getElementById("lightbox-title");
+    const modalClose = document.getElementById("lightbox-close");
+
+    document.querySelectorAll("[data-lightbox-src]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        const src = el.dataset.lightboxSrc;
+        if (!src) return;
+        modalImg.src = src;
+        modalTitle.textContent = el.dataset.lightboxTitle || "";
+        modal.classList.add("open");
+      });
+    });
+
+    if (modalClose) {
+      modalClose.addEventListener("click", function () { modal.classList.remove("open"); });
+    }
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+    }
+  });
+</script>

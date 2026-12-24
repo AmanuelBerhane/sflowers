@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for(:title) || current_store.store_name %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="<%= current_store.store_name %>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+
+    <style>
+      :root {
+        --bg: <%= current_store.bg_color.presence || "#FAF7F2" %>;
+        --surface: <%= current_store.surface_color.presence || "#FFFFFF" %>;
+        --primary: <%= current_store.primary_color.presence || "#1F3A2E" %>;
+        --primary-hover: <%= current_store.primary_color.presence || "#1F3A2E" %>;
+        --accent: <%= current_store.accent_color.presence || "#C87D6B" %>;
+        --ink: <%= current_store.ink_color.presence || "#1C2B23" %>;
+      }
+    </style>
+  </head>
+
+  <body class="<%= content_for?(:body_class) ? yield(:body_class) : '' %>">
+    <% if flash[:notice] %>
+      <div class="flash-banner flash-notice" role="status">
+        <span><%= flash[:notice] %></span>
+        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </div>
+    <% end %>
+    <% if flash[:alert] %>
+      <div class="flash-banner flash-alert" role="alert">
+        <span><%= flash[:alert] %></span>
+        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+      </div>
+    <% end %>
+
+    <%= yield %>
+  </body>
+</html>

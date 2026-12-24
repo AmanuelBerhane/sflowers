@@ -1,0 +1,96 @@
+<% content_for :title, "#{@order.order_number} · #{current_store.store_name}" %>
+
+<header class="site-header">
+  <div class="container navbar">
+    <%= link_to root_path, class: "brand" do %>
+      <% if current_store.logo.attached? %>
+        <%= image_tag current_store.logo, alt: current_store.store_name, class: "brand-logo" %>
+      <% else %>
+        <span class="brand-monogram"><%= current_store.store_name.first&.upcase || "F" %></span>
+      <% end %>
+      <span class="brand-name"><%= current_store.store_name %></span>
+    <% end %>
+    <div class="nav-actions">
+      <%= render "shared/language_switcher" %>
+      <%= link_to t("nav.back_to_store"), root_path, class: "btn btn-outline btn-sm" %>
+    </div>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container" style="max-width: 720px;">
+    <div class="form-card">
+      <span class="eyebrow"><%= t("order_show.eyebrow") %></span>
+      <h1 style="font-size: 2.3rem; color: var(--primary); margin-bottom: 8px;"><%= t("order_show.thank_you", name: @order.customer_name) %></h1>
+      <p style="color: var(--ink-muted); margin-top: 0;">
+        <%= t("order_show.reference") %> <strong><%= @order.order_number %></strong>.
+      </p>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 24px;">
+        <span class="badge badge-<%= @order.order_status %>"><%= t("order_show.order_badge", status: t("statuses.#{@order.order_status}")) %></span>
+        <span class="badge badge-<%= @order.payment_status %>"><%= t("order_show.payment_badge", status: t("statuses.#{@order.payment_status}")) %></span>
+      </div>
+
+      <table class="data-table" style="margin-bottom: 24px;">
+        <tbody>
+          <tr>
+            <th><%= t("order_show.item_package") %></th>
+            <td><strong><%= @order.item_title %></strong> &times; <%= @order.quantity %></td>
+          </tr>
+          <% if @order.total_price.present? %>
+            <tr>
+              <th><%= t("order_show.estimated_total") %></th>
+              <td><strong>ETB <%= format("%.2f", @order.total_price) %></strong></td>
+            </tr>
+          <% end %>
+          <tr>
+            <th><%= t("order_show.fulfillment") %></th>
+            <td>
+              <%= t("statuses.#{@order.fulfillment_type}") %>
+              <% if @order.fulfillment_type == "delivery" && @order.delivery_address.present? %>
+                <div style="color: var(--ink-muted); font-size: 0.85rem;"><%= @order.delivery_address %></div>
+              <% end %>
+            </td>
+          </tr>
+          <tr>
+            <th><%= t("order_show.phone") %></th>
+            <td><%= @order.customer_phone %></td>
+          </tr>
+          <% if @order.preferred_date.present? %>
+            <tr>
+              <th><%= t("order_show.preferred_date") %></th>
+              <td><%= @order.preferred_date.strftime("%B %d, %Y") %></td>
+            </tr>
+          <% end %>
+          <tr>
+            <th><%= t("order_show.payment_method") %></th>
+            <td><%= @order.payment_method == "pay_now" ? t("order_show.paid_online") : t("order_show.pay_later") %></td>
+          </tr>
+          <% if @order.notes.present? %>
+            <tr>
+              <th><%= t("order_show.notes") %></th>
+              <td><%= @order.notes %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <% if @order.receipt_image.attached? %>
+        <div style="margin-bottom: 24px;">
+          <p class="form-label" style="margin-bottom: 8px;"><%= t("order_show.uploaded_receipt") %></p>
+          <%= image_tag @order.receipt_image, style: "max-height: 240px; border-radius: var(--radius-sm); border: 1px solid var(--border);" %>
+        </div>
+      <% end %>
+
+      <% if current_store.phone_list.any? %>
+        <p style="font-size: 0.9rem; color: var(--ink-muted);">
+          <%= t("order_show.questions") %> <strong><%= current_store.phone_list.join(" / ") %></strong>.
+        </p>
+      <% end %>
+
+      <div style="margin-top: 20px;">
+        <%= link_to t("order_show.return_storefront"), root_path, class: "btn btn-primary" %>
+      </div>
+    </div>
+  </div>
+</main>

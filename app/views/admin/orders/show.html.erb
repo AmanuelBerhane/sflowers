@@ -1,0 +1,92 @@
+<div style="margin-bottom: 18px;">
+  <%= link_to "&larr; #{t('admin.orders.back_to_orders')}".html_safe, admin_orders_path, style: "font-weight: 600; color: var(--primary);" %>
+</div>
+
+<div class="location-grid" style="align-items: start;">
+  <div class="form-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+      <div>
+        <span class="eyebrow"><%= t("admin.orders.details") %></span>
+        <h1 style="font-size: 2rem; color: var(--primary);"><%= @order.order_number %></h1>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <span class="badge badge-<%= @order.order_status %>"><%= t("statuses.#{@order.order_status}") %></span>
+        <span class="badge badge-<%= @order.payment_status %>"><%= t("statuses.#{@order.payment_status}") %></span>
+      </div>
+    </div>
+
+    <table class="data-table" style="margin-bottom: 22px;">
+      <tbody>
+        <tr><th>Customer</th><td><strong><%= @order.customer_name %></strong></td></tr>
+        <tr><th><%= t("order_show.phone") %></th><td><a href="tel:<%= @order.customer_phone.gsub(/[^+\d]/, '') %>"><%= @order.customer_phone %></a></td></tr>
+        <tr><th><%= t("order_show.item_package") %></th><td><%= @order.item_title %> (&times;<%= @order.quantity %>)</td></tr>
+        <% if @order.total_price.present? %>
+          <tr><th><%= t("order_show.estimated_total") %></th><td><strong>ETB <%= format("%.2f", @order.total_price) %></strong></td></tr>
+        <% end %>
+        <tr><th><%= t("order_show.fulfillment") %></th><td><%= t("statuses.#{@order.fulfillment_type}") %></td></tr>
+        <% if @order.delivery_address.present? %>
+          <tr><th><%= t("order_form.delivery_address") %></th><td><%= @order.delivery_address %></td></tr>
+        <% end %>
+        <% if @order.preferred_date.present? %>
+          <tr><th><%= t("order_show.preferred_date") %></th><td><%= @order.preferred_date.strftime("%B %d, %Y") %></td></tr>
+        <% end %>
+        <tr><th><%= t("order_show.payment_method") %></th><td><%= @order.payment_method == "pay_now" ? t("order_show.paid_online") : t("order_show.pay_later") %></td></tr>
+        <% if @order.verified_at.present? %>
+          <tr><th>Verified At</th><td><%= @order.verified_at.strftime("%B %d, %Y %H:%M") %></td></tr>
+        <% end %>
+        <% if @order.notes.present? %>
+          <tr><th><%= t("order_show.notes") %></th><td><%= @order.notes %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if current_admin&.admin? %>
+      <%= form_with model: [ :admin, @order ], method: :patch, local: true do |f| %>
+        <div class="form-grid">
+          <div class="form-group">
+            <%= f.label :order_status, "Order Status", class: "form-label" %>
+            <%= f.select :order_status, Order::ORDER_STATUSES.map { |s| [t("statuses.#{s}"), s] }, {}, class: "form-control" %>
+          </div>
+          <div class="form-group">
+            <%= f.label :payment_status, "Payment Status", class: "form-label" %>
+            <%= f.select :payment_status, Order::PAYMENT_STATUSES.map { |s| [t("statuses.#{s}"), s] }, {}, class: "form-control" %>
+          </div>
+        </div>
+        <%= f.submit t("admin.orders.update_status"), class: "btn btn-outline btn-sm" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="form-card">
+    <h2 style="font-size: 1.55rem; color: var(--primary); margin-bottom: 12px;"><%= t("admin.orders.receipt_title") %></h2>
+
+    <% if @order.receipt_image.attached? %>
+      <div style="margin-bottom: 18px;">
+        <%= image_tag @order.receipt_image, style: "width: 100%; max-height: 440px; object-fit: contain; background: var(--surface-soft); border-radius: var(--radius-md); border: 1px solid var(--border);" %>
+      </div>
+
+      <% if current_admin&.admin? %>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <%= button_to t("admin.orders.verify_payment"), verify_payment_admin_order_path(@order), method: :patch, class: "btn btn-primary" %>
+          <%= button_to t("admin.orders.reject_receipt"), reject_payment_admin_order_path(@order), method: :patch, class: "btn btn-danger" %>
+        </div>
+      <% end %>
+    <% else %>
+      <p style="color: var(--ink-muted);"><%= t("admin.orders.no_receipt") %></p>
+      <% if current_admin&.admin? && @order.payment_status != "verified" %>
+        <%= button_to t("admin.orders.mark_verified"), verify_payment_admin_order_path(@order), method: :patch, class: "btn btn-primary btn-sm" %>
+      <% end %>
+    <% end %>
+
+    <% if @order.fulfillment_type == "pickup" %>
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+      <h3 style="font-size: 1.2rem; color: var(--primary); margin-bottom: 8px;"><%= t("admin.clerk.attach_pickup_receipt") %></h3>
+      <%= form_with model: @order, url: attach_receipt_admin_order_path(@order), method: :patch, local: true, html: { multipart: true } do |f| %>
+        <div class="form-group">
+          <%= f.file_field :receipt_image, accept: "image/*", class: "form-control", required: true %>
+        </div>
+        <%= f.submit t("admin.clerk.upload_receipt_btn"), class: "btn btn-outline btn-sm" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
