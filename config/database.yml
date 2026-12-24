@@ -2,7 +2,7 @@ default: &default
   adapter: postgresql
   encoding: unicode
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  host: <%= ENV.fetch("PGHOST", "localhost") %>
+  host: <%= ENV.fetch("PGHOST", "/var/run/postgresql") %>
   port: <%= ENV.fetch("PGPORT", 5432) %>
   username: <%= ENV.fetch("PGUSER", ENV.fetch("USER", "postgres")) %>
   password: <%= ENV["PGPASSWORD"] %>
@@ -16,6 +16,7 @@ test:
   database: <%= ENV.fetch("PGDATABASE_TEST", "flower_test") %>
 
 production:
-  <<: *default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   url: <%= ENV["DATABASE_URL"] %>
-  database: <%= ENV.fetch("PGDATABASE", "flower_production") %>
